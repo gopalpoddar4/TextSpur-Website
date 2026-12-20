@@ -149,11 +149,27 @@ h1, h2, h3, h4, p {
     gap: var(--space-10);
 }
 
+.hero--centered {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: clamp(3rem, 8vh, 5.5rem) var(--space-6);
+}
+
 .hero__content {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-5);
+}
+
+.hero__content--centered {
+    align-items: center;
+    max-width: 680px;
+}
+
+.hero__content--centered .hero__actions {
+    justify-content: center;
 }
 
 .hero__title {

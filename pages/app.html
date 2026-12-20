@@ -30,13 +30,13 @@
             <span>Checking your session...</span>
         </div>
 
-        <!-- 2. Firebase Configuration Placeholder Notice -->
+        <!-- 2. Service Configuration Unavailable -->
         <section class="auth-card hidden" id="auth-gate-config" aria-labelledby="gate-config-title">
             <div class="auth-card__header">
                 <img class="brand__logo brand__logo--lg" src="../assets/images/logo-mark.svg" alt="TextSpur mark" width="48" height="48">
-                <h1 class="auth-card__title" id="gate-config-title">Firebase setup required</h1>
+                <h1 class="auth-card__title" id="gate-config-title">Service unavailable</h1>
                 <p class="auth-card__subtitle">
-                    Add your Web App credentials for project <code>textspur</code> inside <code>js/firebase/firebase-config.js</code> to enable login and session protection.
+                    TextSpur is temporarily unable to connect. Please try again later.
                 </p>
             </div>
             <div class="recovery-actions">
@@ -50,7 +50,7 @@
             <div class="auth-card__header">
                 <img class="brand__logo brand__logo--lg" src="../assets/images/logo-mark.svg" alt="TextSpur mark" width="48" height="48">
                 <h1 class="auth-card__title" id="gate-error-title">Could not load profile</h1>
-                <p class="auth-card__subtitle">You are signed in, but we could not read your profile from Realtime Database.</p>
+                <p class="auth-card__subtitle">We couldn't load your profile right now. Please check your connection and try again.</p>
             </div>
             <div class="alert alert--error" id="gate-error-alert" role="alert">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -71,7 +71,7 @@
             <div class="auth-card__header">
                 <img class="brand__logo brand__logo--lg" src="../assets/images/logo-mark.svg" alt="TextSpur mark" width="48" height="48">
                 <h1 class="auth-card__title" id="recovery-title">Complete your profile</h1>
-                <p class="auth-card__subtitle">Your Firebase account exists, but your profile record at <code>users/{uid}</code> is missing.</p>
+                <p class="auth-card__subtitle">Please add your name and username to finish setting up your account.</p>
             </div>
 
             <form class="form" id="profile-recovery-form" novalidate>
@@ -176,10 +176,10 @@
 
             <div class="sidebar-footer">
                 <button class="sidebar-profile" type="button" data-modal-open="profile-modal" aria-label="Open profile and settings">
-                    <div class="avatar avatar--sm avatar--solid" id="sidebar-user-avatar">--</div>
+                    <div class="avatar avatar--sm avatar--solid" id="sidebar-user-avatar"></div>
                     <div class="sidebar-profile__info">
-                        <span class="sidebar-profile__name" id="sidebar-user-name">Loading...</span>
-                        <span class="sidebar-profile__handle" id="sidebar-user-handle">@username</span>
+                        <span class="sidebar-profile__name" id="sidebar-user-name"></span>
+                        <span class="sidebar-profile__handle" id="sidebar-user-handle"></span>
                     </div>
                 </button>
                 <button class="icon-btn" type="button" data-modal-open="profile-modal" aria-label="Settings" title="Settings">
@@ -198,7 +198,7 @@
             </div>
         </aside>
 
-        <!-- Right Panel: Welcome State or Selected Chat View (Phase 3 — no message composer yet) -->
+        <!-- Right Panel: Welcome State or Active Conversation -->
         <main class="chat-main" aria-label="Conversation view">
             <section class="chat-room hidden" id="chat-room">
                 <header class="chat-header">
@@ -208,13 +208,13 @@
                                 <path d="m15 18-6-6 6-6"></path>
                             </svg>
                         </button>
-                        <div class="avatar" id="active-chat-avatar">--</div>
+                        <div class="avatar" id="active-chat-avatar"></div>
                         <div class="chat-header__meta">
                             <div class="chat-header__name-row">
-                                <h1 class="chat-header__name" id="active-chat-name">Conversation</h1>
+                                <h1 class="chat-header__name" id="active-chat-name"></h1>
                                 <span id="active-chat-verified"></span>
                             </div>
-                            <span class="chat-header__status" id="active-chat-status">Offline</span>
+                            <span class="chat-header__status" id="active-chat-status"></span>
                         </div>
                     </div>
 
@@ -259,8 +259,8 @@
                                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                             </svg>
                         </div>
-                        <h2 class="chat-state__title">No messages yet</h2>
-                        <p class="chat-state__desc">Say hello to start the conversation.</p>
+                        <h2 class="chat-state__title">Start a conversation</h2>
+                        <p class="chat-state__desc">Send a message below to say hello.</p>
                     </div>
 
                     <div class="chat-state hidden" id="chat-error-state">
@@ -355,7 +355,7 @@
                             aria-describedby="user-search-hint"
                         >
                     </div>
-                    <span class="form-hint" id="user-search-hint">Searches usernames (case-insensitive prefix match).</span>
+                    <span class="form-hint" id="user-search-hint">Find registered users by username.</span>
                 </div>
 
                 <div class="search-results" id="user-search-results" aria-live="polite"></div>
@@ -389,13 +389,13 @@
                 </div>
 
                 <div class="profile-preview-hero">
-                    <div class="avatar avatar--lg avatar--solid" id="preview-profile-avatar">--</div>
+                    <div class="avatar avatar--lg avatar--solid" id="preview-profile-avatar"></div>
                     <div class="conversation-item__name-wrap">
-                        <h3 class="profile-preview-hero__name" id="preview-profile-name">TextSpur User</h3>
+                        <h3 class="profile-preview-hero__name" id="preview-profile-name"></h3>
                         <span id="preview-profile-verified"></span>
                     </div>
-                    <span class="profile-preview-hero__handle" id="preview-profile-username">@username</span>
-                    <span class="badge badge--neutral" id="preview-profile-status">Offline</span>
+                    <span class="profile-preview-hero__handle" id="preview-profile-username"></span>
+                    <span class="badge badge--neutral" id="preview-profile-status"></span>
                 </div>
 
                 <div class="info-row hidden" id="preview-profile-email-row">
@@ -412,7 +412,7 @@
         </div>
     </div>
 
-    <!-- Modal Foundation: Profile & Settings -->
+    <!-- Modal: Profile & Settings -->
     <div class="modal-backdrop" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" aria-hidden="true">
         <div class="modal">
             <div class="modal__header">
@@ -426,17 +426,17 @@
             </div>
             <div class="modal__body">
                 <div class="profile-card">
-                    <div class="avatar avatar--lg avatar--solid" id="modal-user-avatar">--</div>
+                    <div class="avatar avatar--lg avatar--solid" id="modal-user-avatar"></div>
                     <div class="profile-card__info">
-                        <span class="profile-card__name" id="modal-user-name">Your Account</span>
-                        <span class="profile-card__handle" id="modal-user-handle">@username · email</span>
+                        <span class="profile-card__name" id="modal-user-name"></span>
+                        <span class="profile-card__handle" id="modal-user-handle"></span>
                     </div>
                 </div>
 
                 <div class="info-row">
                     <div class="info-row__text">
                         <span class="info-row__title">Appearance</span>
-                        <span class="info-row__subtitle">Saved automatically in localStorage</span>
+                        <span class="info-row__subtitle">Saved automatically on this device</span>
                     </div>
                     <button class="btn btn--secondary btn--sm theme-toggle" type="button" data-theme-toggle>
                         <span data-theme-label>Light</span>
@@ -445,19 +445,9 @@
 
                 <div class="info-row">
                     <div class="info-row__text">
-                        <span class="info-row__title">Session Status</span>
-                        <span class="info-row__subtitle" id="modal-auth-status">Authenticated via Firebase Auth</span>
+                        <span class="info-row__title">Account</span>
+                        <span class="info-row__subtitle" id="modal-auth-status"></span>
                     </div>
-                    <span class="badge badge--primary">Phase 4</span>
-                </div>
-
-                <div class="alert alert--info">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <path d="M12 16v-4"></path>
-                        <path d="M12 8h.01"></path>
-                    </svg>
-                    <span>Online presence updates and read receipts arrive in Phase 5. Android's <code>fcmToken</code> is never overwritten.</span>
                 </div>
             </div>
             <div class="modal__footer">

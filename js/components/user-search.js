@@ -56,9 +56,9 @@ export function initUserSearch({ inputEl, resultsEl, getCurrentUid, onSelectUser
         `;
     };
 
-    const renderResults = (users, term) => {
+    const renderResults = (users) => {
         if (!users.length) {
-            renderHint(`No users found matching "@${term}".`);
+            renderHint("No users found.");
             return;
         }
 
@@ -120,7 +120,7 @@ export function initUserSearch({ inputEl, resultsEl, getCurrentUid, onSelectUser
             return;
         }
 
-        renderResults(result.users, term);
+        renderResults(result.users);
     };
 
     const handleInput = () => {
@@ -144,6 +144,11 @@ export function initUserSearch({ inputEl, resultsEl, getCurrentUid, onSelectUser
     renderHint();
 
     return {
+        search(value = "") {
+            window.clearTimeout(debounceTimer);
+            inputEl.value = value;
+            runSearch(value);
+        },
         reset() {
             window.clearTimeout(debounceTimer);
             requestSeq += 1;

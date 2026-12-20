@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TextSpur – Messaging Companion for Web</title>
-    <meta name="description" content="TextSpur Web is the fast, lightweight web companion for the TextSpur Android messaging application.">
+    <title>TextSpur – Simple, Real-Time Messaging</title>
+    <meta name="description" content="Connect and message friends instantly with TextSpur.">
     <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
     <script>
         (function () {
@@ -32,7 +32,6 @@
                 </a>
 
                 <nav class="site-nav" aria-label="Primary">
-                    <a class="btn btn--ghost btn--sm btn--hide-mobile" href="./pages/app.html">UI Preview</a>
                     <a class="btn btn--outline btn--sm" href="./pages/login.html">Log in</a>
                     <a class="btn btn--primary btn--sm btn--hide-mobile" href="./pages/signup.html">Sign up</a>
                     <button class="icon-btn icon-btn--bordered theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
@@ -56,110 +55,55 @@
         </header>
 
         <main>
-            <section class="hero">
-                <div class="hero__content">
-                    <span class="badge badge--primary">
-                        <span class="badge__dot" aria-hidden="true"></span>
-                        Phase 2 · Firebase Authentication
-                    </span>
+            <section class="hero hero--centered">
+                <div class="hero__content hero__content--centered">
+                    <img class="brand__logo brand__logo--lg" src="./assets/images/logo-mark.svg" alt="" width="64" height="64" aria-hidden="true">
 
                     <h1 class="hero__title">
-                        Fast, simple messaging across <span class="hero__title-accent">Android &amp; Web</span>
+                        Simple, fast messaging for <span class="hero__title-accent">everyday conversations</span>
                     </h1>
 
                     <p class="hero__subtitle">
-                        The browser companion for TextSpur. Built with pure HTML, CSS, and Vanilla JavaScript to share the same visual identity, Firebase Authentication, and Realtime Database schema as the Android app.
+                        Sign in to pick up your chats, find friends by username, and exchange messages in real time right from your browser.
                     </p>
 
                     <div class="hero__actions">
-                        <a class="btn btn--primary" href="./pages/login.html">
-                            <span>Log in</span>
+                        <a class="btn btn--primary" href="./pages/signup.html">
+                            <span>Get started</span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M5 12h14"></path>
                                 <path d="m12 5 7 7-7 7"></path>
                             </svg>
                         </a>
-                        <a class="btn btn--secondary" href="./pages/signup.html">Create account</a>
-                    </div>
-
-                    <div class="hero__meta">
-                        <div class="meta-stat">
-                            <span class="meta-stat__label">Firebase Project</span>
-                            <span class="meta-stat__value">textspur</span>
-                        </div>
-                        <div class="meta-stat">
-                            <span class="meta-stat__label">Android Package</span>
-                            <span class="meta-stat__value">in.gopalpoddar.textspur</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="hero__preview" aria-label="TextSpur chat interface preview">
-                    <div class="preview-topbar">
-                        <div class="preview-topbar__user">
-                            <div class="avatar avatar--sm">
-                                AS
-                                <span class="avatar__status" aria-hidden="true"></span>
-                            </div>
-                            <div>
-                                <div class="conversation-item__name">Aarav Sharma</div>
-                                <div class="chat-header__status chat-header__status--online">Online · @aarav</div>
-                            </div>
-                        </div>
-                        <span class="badge badge--secondary">Preview</span>
-                    </div>
-
-                    <div class="preview-thread">
-                        <div class="date-divider">Today</div>
-                        <div class="message-row message-row--in">
-                            <div class="message-bubble message-bubble--in">
-                                <p>Hey! The TextSpur web theme matches the Android Material 3 palette really well.</p>
-                                <div class="message-bubble__meta"><span>10:14 AM</span></div>
-                            </div>
-                        </div>
-                        <div class="message-row message-row--out">
-                            <div class="message-bubble message-bubble--out">
-                                <p>Right? Toggle dark mode in the top bar to preview both exact themes.</p>
-                                <div class="message-bubble__meta">
-                                    <span>10:15 AM</span>
-                                    <svg class="message-bubble__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M18 6 7 17l-5-5"></path>
-                                        <path d="m22 10-7.5 7.5L13 16"></path>
-                                    </svg>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="message-row message-row--in">
-                            <div class="message-bubble message-bubble--in">
-                                <p>Ready for Phase 2 Firebase Authentication whenever you are.</p>
-                                <div class="message-bubble__meta"><span>10:16 AM</span></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="preview-composer">
-                        <div class="preview-composer__fake-input">Type a message...</div>
-                        <a class="icon-btn icon-btn--primary" href="./pages/app.html" aria-label="Open full chat preview">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m22 2-7 20-4-9-9-4Z"></path>
-                                <path d="M22 2 11 13"></path>
-                            </svg>
-                        </a>
+                        <a class="btn btn--outline" href="./pages/login.html">Log in</a>
                     </div>
                 </div>
             </section>
 
-            <section class="features-section" aria-label="Foundation highlights">
+            <section class="features-section" aria-label="Highlights">
                 <div class="features-grid">
                     <article class="feature-card">
                         <div class="feature-card__icon" aria-hidden="true">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                             </svg>
                         </div>
-                        <h2 class="feature-card__title">Android-Compatible Schema</h2>
+                        <h2 class="feature-card__title">Real-time chat</h2>
                         <p class="feature-card__desc">
-                            Structured around the exact existing Realtime Database paths, sorted chat IDs, and message fields with zero breaking changes.
+                            Send and receive messages instantly with your conversations always up to date across your devices.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-card__icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                        </div>
+                        <h2 class="feature-card__title">Find people easily</h2>
+                        <p class="feature-card__desc">
+                            Look up friends by username and start a private one-to-one conversation in seconds.
                         </p>
                     </article>
 
@@ -170,22 +114,9 @@
                                 <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
                             </svg>
                         </div>
-                        <h2 class="feature-card__title">Light &amp; Dark Material Theme</h2>
+                        <h2 class="feature-card__title">Light &amp; dark themes</h2>
                         <p class="feature-card__desc">
-                            Exact TextSpur purple and pink brand tokens with system preference detection, persistent toggling, and clean contrast.
-                        </p>
-                    </article>
-
-                    <article class="feature-card">
-                        <div class="feature-card__icon" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                                <path d="M8 21h8m-4-4v4"></path>
-                            </svg>
-                        </div>
-                        <h2 class="feature-card__title">Zero-Build &amp; Responsive</h2>
-                        <p class="feature-card__desc">
-                            Pure HTML5, CSS3, and Vanilla ES Modules ready for GitHub Pages. Two-panel desktop layout adapts cleanly to full-screen mobile chat.
+                            Comfortable to use day or night, with seamless support for desktop, tablet, and mobile screens.
                         </p>
                     </article>
                 </div>
@@ -193,7 +124,7 @@
         </main>
 
         <footer class="site-footer">
-            TextSpur Web · Phase 2 Authentication (Realtime chat list &amp; messaging arrive in Phases 3–4)
+            &copy; <span id="footer-year">2026</span> TextSpur. All rights reserved.
         </footer>
     </div>
 

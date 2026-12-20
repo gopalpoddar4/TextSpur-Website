@@ -89,15 +89,15 @@ export function renderChatList(
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                     </svg>
                 </div>
-                <p class="sidebar-state__title">No conversations yet</p>
-                <p class="sidebar-state__desc">Search for a friend by username to start your first TextSpur chat.</p>
+                <p class="sidebar-state__title">No conversations yet.</p>
+                <p class="sidebar-state__desc">Start a new chat by searching for a friend's username.</p>
                 <button class="btn btn--primary btn--sm" type="button" data-empty-new-chat>Start a new chat</button>
             </div>
         `;
 
         const newChatBtn = container.querySelector("[data-empty-new-chat]");
         if (newChatBtn && typeof onStartNewChat === "function") {
-            newChatBtn.addEventListener("click", onStartNewChat);
+            newChatBtn.addEventListener("click", () => onStartNewChat(""));
         }
         return;
     }
@@ -135,7 +135,7 @@ export function renderChatList(
         `;
         const searchUsersBtn = container.querySelector("[data-empty-new-chat]");
         if (searchUsersBtn && typeof onStartNewChat === "function") {
-            searchUsersBtn.addEventListener("click", onStartNewChat);
+            searchUsersBtn.addEventListener("click", () => onStartNewChat(normalizedQuery));
         }
         return;
     }

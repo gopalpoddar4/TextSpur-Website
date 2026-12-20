@@ -22,7 +22,7 @@ import {
 const NOT_CONFIGURED_RESULT = Object.freeze({
     ok: false,
     code: "firebase/not-configured",
-    message: "Firebase Web App credentials are not configured yet. Update js/firebase/firebase-config.js with your project's Web config."
+    message: "TextSpur is temporarily unable to connect. Please try again later."
 });
 
 /**
@@ -52,7 +52,7 @@ export function mapAuthError(error) {
         case "auth/requires-recent-login":
             return "Your session has expired. Please log in again.";
         case "auth/operation-not-allowed":
-            return "Email/Password sign-in is not enabled in Firebase Authentication settings.";
+            return "Email sign-in is currently unavailable. Please try again later.";
         default:
             return "Authentication failed. Please try again.";
     }

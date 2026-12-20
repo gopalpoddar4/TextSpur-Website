@@ -1,9 +1,7 @@
 /**
- * TextSpur – Centralized Firebase Configuration (Phase 2)
+ * TextSpur – Centralized Firebase Configuration
  *
  * Uses the official Firebase Web SDK via CDN ES modules (no build tools, no npm).
- * Replace the placeholder values below with your actual Firebase Web App config
- * from Firebase Console -> Project Settings -> Your apps -> Web app.
  *
  * SECURITY NOTES:
  * - Never copy or expose service-account.json or Admin SDK private keys here.
@@ -16,8 +14,7 @@ import { getAuth, setPersistence, browserLocalPersistence } from "https://www.gs
 import { getDatabase } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
 
 /**
- * Placeholder configuration for the existing Firebase project `textspur`.
- * Do NOT commit invented credentials.
+ * Firebase Web App configuration for TextSpur.
  */
 export const firebaseConfig = Object.freeze({
     apiKey: "AIzaSyBnR2jsKMRX7yCOgZfuCdZigYxe45K1RMU",

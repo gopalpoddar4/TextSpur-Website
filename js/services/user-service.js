@@ -44,26 +44,27 @@ const PENDING_PROFILE_STORAGE_KEY = "textspur-pending-profile";
 const NOT_CONFIGURED_RESULT = Object.freeze({
     ok: false,
     code: "firebase/not-configured",
-    message: "Firebase Web App credentials are not configured yet. Update js/firebase/firebase-config.js with your project's Web config."
+    message: "TextSpur is temporarily unable to connect. Please try again later."
 });
 
 /**
  * Translates Firebase Realtime Database error codes into user-friendly messages.
+ * Technical details remain strictly in console logs.
  */
 export function mapDatabaseError(error, context = "database") {
     const rawCode = String(error?.code || error?.message || "").toLowerCase();
 
     if (rawCode.includes("permission_denied") || rawCode.includes("permission-denied")) {
         if (context === "username-check") {
-            return "Unable to verify username availability due to database permission rules. Please review Firebase Realtime Database rules before creating new accounts.";
+            return "Unable to verify username availability right now. Please try again later.";
         }
         if (context === "user-search") {
-            return "Unable to search users due to database permission rules. Please review Firebase Realtime Database rules for /users.";
+            return "Unable to search users right now. Please try again later.";
         }
         if (context === "profile-create") {
-            return "Database permission denied while saving your profile. Please review Firebase Realtime Database security rules for users/{uid}.";
+            return "We couldn't save your profile due to a permission issue. Please try again later.";
         }
-        return "Database permission denied while loading your profile. Please review Firebase Realtime Database security rules.";
+        return "We couldn't load your profile due to a permission issue. Please try again later.";
     }
 
     if (rawCode.includes("network") || rawCode.includes("disconnected")) {
@@ -71,7 +72,7 @@ export function mapDatabaseError(error, context = "database") {
     }
 
     if (rawCode.includes("index") && rawCode.includes("username")) {
-        return "Username lookup requires an index on users/username in Firebase Realtime Database rules.";
+        return "User search is temporarily unavailable. Please try again later.";
     }
 
     if (context === "profile-create") {

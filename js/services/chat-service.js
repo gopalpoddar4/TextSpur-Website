@@ -43,33 +43,34 @@ import { normalizeMessageRecord } from "../utils/chat-utils.js";
 
 const READ_RECEIPT_STUB = Object.freeze({
     ok: false,
-    code: "phase-5-stub",
-    message: "Read receipts are not implemented in Phase 4."
+    code: "not-available",
+    message: "This action is currently unavailable."
 });
 
 const NOT_CONFIGURED_RESULT = Object.freeze({
     ok: false,
     code: "firebase/not-configured",
-    message: "Firebase Web App credentials are not configured yet."
+    message: "TextSpur is temporarily unable to connect. Please try again later."
 });
 
 /**
  * Translates Firebase Realtime Database chat errors into user-friendly messages.
+ * Technical details remain strictly in console logs.
  */
 function mapChatDatabaseError(error, context = "chats") {
     const raw = String(error?.code || error?.message || "").toLowerCase();
 
     if (raw.includes("permission_denied") || raw.includes("permission-denied")) {
         if (context === "create") {
-            return "Database permission denied while starting this chat. Please review Firebase Realtime Database rules for /chats/{chatId}.";
+            return "Unable to start this chat right now. Please try again later.";
         }
         if (context === "messages") {
-            return "Database permission denied while loading messages. Please review Firebase Realtime Database rules for /chats/{chatId}/messages.";
+            return "Unable to load messages for this conversation right now.";
         }
         if (context === "send") {
-            return "Database permission denied while sending your message. Please review Firebase Realtime Database rules for /chats/{chatId}.";
+            return "Message could not be sent right now. Your text is saved — please try again.";
         }
-        return "Database permission denied while loading your conversations. Please review Firebase Realtime Database rules for /chats.";
+        return "Unable to load your conversations right now. Please try again later.";
     }
 
     if (raw.includes("network") || raw.includes("disconnected")) {

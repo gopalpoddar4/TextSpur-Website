@@ -61,7 +61,7 @@ import { initUserProfilePreview } from "../components/user-profile.js";
 import { initConversationController } from "../components/conversation.js";
 
 const CONFIG_WARNING_MSG =
-    "Firebase Web App credentials are still placeholders. Update js/firebase/firebase-config.js with your project's Web config to enable live authentication.";
+    "TextSpur is temporarily unable to connect. Please try again later.";
 
 let activeWorkspaceCleanup = null;
 
@@ -504,8 +504,11 @@ function initHomeWorkspace(user) {
     let chats = [];
     let unsubscribeChats = null;
 
-    const openNewChatModal = () => {
+    const openNewChatModal = (prefillQuery = "") => {
         openModal("new-chat-modal");
+        if (typeof prefillQuery === "string" && prefillQuery.trim()) {
+            userSearchController.search(prefillQuery.trim());
+        }
     };
 
     const profilePreview = initUserProfilePreview({
@@ -818,25 +821,28 @@ function initLandingRedirect() {
 }
 
 /**
- * Bootstraps shared UI, Phase 2 auth, and Phase 3 home workspace behavior.
+ * Sets the current copyright year on the landing page footer.
+ */
+function initFooterYear() {
+    const yearEl = document.getElementById("footer-year");
+    if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+    }
+}
+
+/**
+ * Bootstraps shared UI, authentication, and messaging workspace behavior.
  */
 function bootstrap() {
     initTheme();
     initModals();
     initPasswordToggles();
     initLogoutButtons();
+    initFooterYear();
     initLandingRedirect();
     initLoginPage();
     initSignupPage();
     initProtectedAppGate();
-
-    document.querySelectorAll("[data-preview-toast]").forEach((el) => {
-        el.addEventListener("click", (event) => {
-            event.preventDefault();
-            const msg = el.getAttribute("data-preview-toast") || "Coming in an upcoming phase.";
-            showToast(msg);
-        });
-    });
 }
 
 if (document.readyState === "loading") {
