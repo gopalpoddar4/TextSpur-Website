@@ -247,23 +247,71 @@
                     </div>
                 </header>
 
-                <div class="chat-placeholder-body">
-                    <div class="chat-ready-card">
-                        <div class="avatar avatar--lg avatar--solid" id="active-chat-card-avatar">--</div>
-                        <h2 class="chat-ready-card__name" id="active-chat-card-name">TextSpur User</h2>
-                        <span class="chat-ready-card__handle" id="active-chat-card-handle">@username</span>
-                        <span class="badge badge--neutral" id="active-chat-card-status">Offline</span>
-                        <p class="chat-ready-card__desc">
-                            This conversation is ready and synced with the Android chat structure. Real-time message sending, receiving, and read receipts arrive in Phase 4.
-                        </p>
-                        <div class="chat-ready-card__meta">
-                            <span>Chat ID:</span>
-                            <code id="active-chat-id-code">-</code>
-                        </div>
-                        <button class="btn btn--secondary btn--sm" id="active-chat-card-profile-btn" type="button">
-                            View profile
-                        </button>
+                <div class="chat-messages" id="chat-messages-scroll" role="log" aria-live="polite" aria-label="Message thread">
+                    <div class="loading-state chat-state hidden" id="chat-loading-state" role="status">
+                        <span class="spinner spinner--lg" aria-hidden="true"></span>
+                        <span>Loading messages...</span>
                     </div>
+
+                    <div class="chat-state chat-state--empty hidden" id="chat-no-messages-state">
+                        <div class="empty-state__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="chat-state__title">No messages yet</h2>
+                        <p class="chat-state__desc">Say hello to start the conversation.</p>
+                    </div>
+
+                    <div class="chat-state hidden" id="chat-error-state">
+                        <div class="alert alert--error" id="chat-error-alert" role="alert">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 8v4"></path>
+                                <path d="M12 16h.01"></path>
+                            </svg>
+                            <span data-alert-text>Could not load messages.</span>
+                        </div>
+                        <button class="btn btn--secondary btn--sm" id="chat-error-retry-btn" type="button">Retry</button>
+                    </div>
+
+                    <div class="chat-messages__inner hidden" id="chat-messages-inner"></div>
+                </div>
+
+                <div class="chat-composer chat-composer--stacked">
+                    <div class="alert alert--error chat-send-error hidden" id="chat-send-error" role="alert" aria-live="polite">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 8v4"></path>
+                            <path d="M12 16h.01"></path>
+                        </svg>
+                        <span data-alert-text></span>
+                    </div>
+
+                    <form class="chat-composer__form" id="message-input-form" autocomplete="off">
+                        <label class="sr-only" for="message-input">Type a message</label>
+                        <textarea
+                            class="chat-textarea"
+                            id="message-input"
+                            rows="1"
+                            placeholder="Type a message..."
+                            enterkeyhint="send"
+                        ></textarea>
+
+                        <button
+                            class="icon-btn icon-btn--primary chat-send-btn"
+                            id="message-send-btn"
+                            type="submit"
+                            aria-label="Send message"
+                            title="Send message"
+                            disabled
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m22 2-7 20-4-9-9-4Z"></path>
+                                <path d="M22 2 11 13"></path>
+                            </svg>
+                        </button>
+                    </form>
                 </div>
             </section>
 
@@ -400,7 +448,7 @@
                         <span class="info-row__title">Session Status</span>
                         <span class="info-row__subtitle" id="modal-auth-status">Authenticated via Firebase Auth</span>
                     </div>
-                    <span class="badge badge--primary">Phase 3</span>
+                    <span class="badge badge--primary">Phase 4</span>
                 </div>
 
                 <div class="alert alert--info">
@@ -409,7 +457,7 @@
                         <path d="M12 16v-4"></path>
                         <path d="M12 8h.01"></path>
                     </svg>
-                    <span>Real-time messaging arrives in Phase 4. Presence management arrives in Phase 5. Android's <code>fcmToken</code> is never overwritten.</span>
+                    <span>Online presence updates and read receipts arrive in Phase 5. Android's <code>fcmToken</code> is never overwritten.</span>
                 </div>
             </div>
             <div class="modal__footer">

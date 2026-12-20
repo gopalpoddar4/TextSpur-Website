@@ -21,10 +21,15 @@
 import {
     ref,
     get,
+    push,
+    update,
+    increment,
     query,
     orderByChild,
     startAt,
     onValue,
+    onChildAdded,
+    onChildChanged,
     runTransaction
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
 
@@ -34,11 +39,12 @@ import {
     isFirebaseConfigured
 } from "../firebase/firebase-config.js";
 import { subscribeToUserProfile } from "./user-service.js";
+import { normalizeMessageRecord } from "../utils/chat-utils.js";
 
-const PHASE_4_STUB = Object.freeze({
+const READ_RECEIPT_STUB = Object.freeze({
     ok: false,
-    code: "phase-4-stub",
-    message: "Real-time messaging will be implemented in Phase 4."
+    code: "phase-5-stub",
+    message: "Read receipts are not implemented in Phase 4."
 });
 
 const NOT_CONFIGURED_RESULT = Object.freeze({
@@ -57,6 +63,12 @@ function mapChatDatabaseError(error, context = "chats") {
         if (context === "create") {
             return "Database permission denied while starting this chat. Please review Firebase Realtime Database rules for /chats/{chatId}.";
         }
+        if (context === "messages") {
+            return "Database permission denied while loading messages. Please review Firebase Realtime Database rules for /chats/{chatId}/messages.";
+        }
+        if (context === "send") {
+            return "Database permission denied while sending your message. Please review Firebase Realtime Database rules for /chats/{chatId}.";
+        }
         return "Database permission denied while loading your conversations. Please review Firebase Realtime Database rules for /chats.";
     }
 
@@ -66,6 +78,12 @@ function mapChatDatabaseError(error, context = "chats") {
 
     if (context === "create") {
         return "Could not start this chat right now. Please try again.";
+    }
+    if (context === "messages") {
+        return "Could not load messages for this conversation. Please try again.";
+    }
+    if (context === "send") {
+        return "Message could not be sent. Your text is saved — please try again.";
     }
 
     return "Could not load your conversations right now. Please try again.";
@@ -346,23 +364,200 @@ export function subscribeToUserChats(currentUid, { onChats, onError } = {}) {
 }
 
 /**
- * Subscribes to messages inside a chat room (implemented in Phase 4).
+ * Subscribes strictly to `/chats/{chatId}/messages` ordered by `timestamp`.
+ *
+ * Uses `onChildAdded` + `onChildChanged` for incremental updates (no full
+ * conversation reloads) plus a single `onValue(..., { onlyOnce: true })`
+ * barrier on the exact same query to signal when initial history loading finishes.
+ *
+ * Guarantees no duplicate emissions via `seenIds`, ignores stale events after
+ * disposal, and detaches every listener cleanly when `unsubscribe()` is called.
  */
-export function subscribeToMessages(_chatId, _callback) {
-    return () => {};
+export function subscribeToMessages(
+    chatId,
+    { onInitialLoad, onMessageAdded, onMessageChanged, onError } = {}
+) {
+    if (!chatId || !isFirebaseConfigured()) {
+        return () => {};
+    }
+
+    const db = getFirebaseDb();
+    if (!db) {
+        return () => {};
+    }
+
+    const messagesQuery = query(
+        ref(db, DB_PATHS.messages(chatId)),
+        orderByChild("timestamp")
+    );
+
+    const initialBuffer = [];
+    const seenIds = new Set();
+    let initialLoaded = false;
+    let isDisposed = false;
+    let errorReported = false;
+
+    const handleError = (error) => {
+        if (isDisposed || errorReported) return;
+        errorReported = true;
+        console.error("[TextSpur DB] Message listener error:", error?.code || error?.message || "unknown");
+        if (typeof onError === "function") {
+            onError(mapChatDatabaseError(error, "messages"), error);
+        }
+    };
+
+    const unsubChildAdded = onChildAdded(
+        messagesQuery,
+        (snapshot) => {
+            if (isDisposed) return;
+            const messageId = snapshot.key;
+            if (!messageId || seenIds.has(messageId)) return;
+
+            const normalized = normalizeMessageRecord(messageId, snapshot.val());
+            if (!normalized) return;
+
+            seenIds.add(messageId);
+
+            if (!initialLoaded) {
+                initialBuffer.push(normalized);
+                return;
+            }
+
+            if (typeof onMessageAdded === "function") {
+                onMessageAdded(normalized);
+            }
+        },
+        handleError
+    );
+
+    const unsubChildChanged = onChildChanged(
+        messagesQuery,
+        (snapshot) => {
+            if (isDisposed || !initialLoaded) return;
+            const messageId = snapshot.key;
+            const normalized = normalizeMessageRecord(messageId, snapshot.val());
+            if (!normalized) return;
+
+            if (typeof onMessageChanged === "function") {
+                onMessageChanged(normalized);
+            }
+        },
+        handleError
+    );
+
+    const unsubInitial = onValue(
+        messagesQuery,
+        () => {
+            if (isDisposed || initialLoaded) return;
+            initialLoaded = true;
+
+            initialBuffer.sort((a, b) => a.timestamp - b.timestamp);
+            if (typeof onInitialLoad === "function") {
+                onInitialLoad(initialBuffer.slice());
+            }
+            initialBuffer.length = 0;
+        },
+        handleError,
+        { onlyOnce: true }
+    );
+
+    return () => {
+        isDisposed = true;
+        unsubChildAdded();
+        unsubChildChanged();
+        unsubInitial();
+        initialBuffer.length = 0;
+        seenIds.clear();
+    };
 }
 
 /**
- * Sends a text message using a Firebase push key and `read: false`
- * (implemented in Phase 4).
+ * Sends a text message using a Firebase push key, exact Android-compatible
+ * message schema (`read: false`, numeric Unix ms `timestamp`), and an atomic
+ * multi-location `update()` scoped to `/chats/{chatId}` that:
+ *   1. Writes `messages/{messageId}`
+ *   2. Updates `lastMessage` & `lastMessageTime`
+ *   3. Atomically increments `participants/{receiverId}/unreadCount` by 1
+ *
+ * Does NOT overwrite the full chat object, touch sender unreadCount, or
+ * modify existing messages or participants.
  */
-export async function sendMessage(_chatId, _payload) {
-    return PHASE_4_STUB;
+export async function sendMessage({ chatId, senderId, receiverId, text }) {
+    if (!isFirebaseConfigured()) {
+        return NOT_CONFIGURED_RESULT;
+    }
+
+    const db = getFirebaseDb();
+    if (!db) {
+        return NOT_CONFIGURED_RESULT;
+    }
+
+    if (!chatId || !senderId || !receiverId) {
+        return {
+            ok: false,
+            code: "validation/missing-participants",
+            message: "Unable to send message: invalid conversation details."
+        };
+    }
+
+    const trimmedText = typeof text === "string" ? text.trim() : "";
+    if (!trimmedText) {
+        return {
+            ok: false,
+            code: "validation/empty-message",
+            message: "Cannot send an empty message."
+        };
+    }
+
+    try {
+        const messagesRef = ref(db, DB_PATHS.messages(chatId));
+        const newMessageRef = push(messagesRef);
+        const messageId = newMessageRef.key;
+
+        if (!messageId) {
+            return {
+                ok: false,
+                code: "database/push-key-failed",
+                message: "Could not generate a message ID. Please try again."
+            };
+        }
+
+        const timestamp = Date.now();
+        const messagePayload = {
+            id: messageId,
+            message: trimmedText,
+            read: false,
+            receiverId: String(receiverId),
+            senderId: String(senderId),
+            timestamp
+        };
+
+        const chatUpdates = {
+            [`messages/${messageId}`]: messagePayload,
+            lastMessage: trimmedText,
+            lastMessageTime: timestamp,
+            [`participants/${receiverId}/unreadCount`]: increment(1)
+        };
+
+        await update(ref(db, DB_PATHS.chat(chatId)), chatUpdates);
+
+        return {
+            ok: true,
+            message: messagePayload
+        };
+    } catch (error) {
+        console.error("[TextSpur DB] sendMessage error:", error?.code || error?.message || "unknown");
+        return {
+            ok: false,
+            code: error?.code || "database/send-failed",
+            message: mapChatDatabaseError(error, "send")
+        };
+    }
 }
 
 /**
- * Resets unread count for a participant (implemented in Phase 4).
+ * Resets unread count for a participant (NOT implemented in Phase 4).
  */
 export async function markChatAsRead(_chatId, _uid) {
-    return PHASE_4_STUB;
+    return READ_RECEIPT_STUB;
 }

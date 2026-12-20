@@ -1,8 +1,8 @@
-# TextSpur Web (Phase 3 – Home Screen, User Search & Chat List)
+# TextSpur Web (Phase 4 – Real-Time Messaging)
 
 Web companion for the **TextSpur** Android messaging application (`in.gopalpoddar.textspur`), sharing the same Firebase project (`textspur`), Authentication accounts, and Realtime Database schema.
 
-> **Current status:** Phase 3 complete (Home Screen, Real-Time Chat List, Debounced Username Search, User Profile Preview, Atomic New Chat Creation, and full listener cleanup). Message sending, receiving, bubbles, read receipts, and presence updates belong to Phases 4–5.
+> **Current status:** Phase 4 complete (Conversation Screen, Real-Time Message History, Sending & Receiving, Numeric Unix ms Timestamps, Atomic Chat Metadata & Receiver Unread Count Updates, and Smart Scrolling). Read receipt updates and online presence management belong to Phase 5.
 
 ---
 
@@ -47,14 +47,19 @@ textspur/
 │   ├── services/
 │   │   ├── auth-service.js     # Phase 2 Firebase Auth (login, signup, logout, auth state)
 │   │   ├── user-service.js     # Phase 2/3 `users/{uid}` profile, prefix search & live listener
-│   │   └── chat-service.js     # Phase 3 `chats/{chatId}` atomic creation, list listener & `generateChatId`
+│   │   └── chat-service.js     # Phase 3/4 chats, atomic creation, real-time messages & send
 │   ├── components/
 │   │   ├── chat-list.js        # Conversation list renderer (loading, empty, error, sorting)
+│   │   ├── conversation.js     # Active conversation screen, history, smart scroll & lifecycle
+│   │   ├── message-bubble.js   # Safe message bubble & day divider DOM builders
+│   │   ├── message-input.js    # Auto-resizing multiline composer & retry preservation
 │   │   ├── sidebar.js          # Current user sidebar display & local filter controls
 │   │   ├── ui.js               # Escaping, alerts, toasts, loading button state, modals
 │   │   ├── user-profile.js     # User profile preview modal & Start Chat trigger
 │   │   └── user-search.js      # Debounced username prefix search modal component
 │   └── utils/
+│       ├── chat-utils.js       # Scroll helpers & message normalization
+│       ├── date-utils.js       # Local clock times & day divider formatting
 │       ├── formatters.js       # Initials, username normalization, clock & chat timestamps
 │       └── validators.js       # Email, password, full name & username validators
 │
@@ -140,6 +145,6 @@ Then open `http://localhost:8000` in your browser (or use the VS Code **Live Ser
 - **Phase 1 (Done):** Project foundation, theme system, responsive UI shell, Firebase config & service stubs
 - **Phase 2 (Done):** Firebase Authentication (login, signup, profile creation, auth state, logout, missing-profile recovery)
 - **Phase 3 (Done):** Home screen, real-time chat list, debounced username search, user profile preview, atomic chat creation, listener cleanup
-- **Phase 4:** Real-time messages, timestamps, read state (`read`), unread counts
+- **Phase 4 (Done):** Conversation screen, real-time sending/receiving, push keys, `read: false`, atomic metadata & receiver unread count increment
 - **Phase 5:** Online presence, active chat tracking, profile management, notifications
 - **Phase 6:** Testing, optimization, security rules verification, GitHub Pages deployment

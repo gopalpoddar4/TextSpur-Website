@@ -1,13 +1,13 @@
 /**
- * TextSpur – Shared Application Bootstrapper (Phase 3)
+ * TextSpur – Shared Application Bootstrapper (Phase 4)
  *
  * Manages theme, modals, password toggles, Phase 2 Firebase Authentication
- * (Login, Signup, Session Gate, Missing-Profile Recovery, Logout), and
- * Phase 3 Home Screen (Sidebar, Real-Time Chat List, Username Search,
- * User Profile Preview, and Atomic New Chat Creation).
+ * (Login, Signup, Session Gate, Missing-Profile Recovery, Logout), Phase 3
+ * Home Screen (Sidebar, Real-Time Chat List, Username Search, User Profile
+ * Preview, Atomic New Chat Creation), and Phase 4 Real-Time Messaging
+ * (Conversation Screen, Sending, Receiving, History, Metadata & Unread Sync).
  *
- * Messaging (bubbles, composer, sending, read receipts) belongs to Phase 4.
- * Presence management (`isOnline`, `activeChatId`) belongs to Phase 5.
+ * Read receipts and presence management (`isOnline`, `activeChatId`) belong to Phase 5.
  */
 
 import { initTheme } from "./theme.js";
@@ -38,7 +38,6 @@ import {
     validateSignupForm,
     validateProfileCompletionForm
 } from "../utils/validators.js";
-import { getInitials } from "../utils/formatters.js";
 import {
     initModals,
     openModal,
@@ -59,11 +58,7 @@ import {
 } from "../components/chat-list.js";
 import { initUserSearch } from "../components/user-search.js";
 import { initUserProfilePreview } from "../components/user-profile.js";
-
-const VERIFIED_BADGE_SVG = `
-<svg class="verified-icon" viewBox="0 0 24 24" fill="currentColor" aria-label="Verified">
-    <path d="M12 2a2.5 2.5 0 0 1 2.02 1.04l.66.91 1.11.12a2.5 2.5 0 0 1 2.2 2.2l.12 1.11.91.66a2.5 2.5 0 0 1 0 4.04l-.91.66-.12 1.11a2.5 2.5 0 0 1-2.2 2.2l-1.11.12-.66.91a2.5 2.5 0 0 1-4.04 0l-.66-.91-1.11-.12a2.5 2.5 0 0 1-2.2-2.2l-.12-1.11-.91-.66a2.5 2.5 0 0 1 0-4.04l.91-.66.12-1.11a2.5 2.5 0 0 1 2.2-2.2l1.11-.12.66-.91A2.5 2.5 0 0 1 12 2Zm-1.15 12.65 5.2-5.2-1.4-1.4-3.8 3.79-1.7-1.7-1.4 1.41 3.1 3.1Z"/>
-</svg>`;
+import { initConversationController } from "../components/conversation.js";
 
 const CONFIG_WARNING_MSG =
     "Firebase Web App credentials are still placeholders. Update js/firebase/firebase-config.js with your project's Web config to enable live authentication.";
@@ -503,91 +498,60 @@ function initHomeWorkspace(user) {
 
     const shell = document.getElementById("chat-shell");
     const chatListContainer = document.getElementById("conversation-list");
-    const chatRoomEl = document.getElementById("chat-room");
-    const emptyStateEl = document.getElementById("chat-empty-state");
-    const backBtn = document.getElementById("chat-back-btn");
-    const closeChatBtn = document.getElementById("close-chat-btn");
-    const headerProfileBtn = document.getElementById("active-chat-profile-btn");
-    const cardProfileBtn = document.getElementById("active-chat-card-profile-btn");
     const userSearchInput = document.getElementById("user-search-input");
     const userSearchResults = document.getElementById("user-search-results");
 
     let chats = [];
-    let activeChatId = null;
-    let activeParticipant = null;
     let unsubscribeChats = null;
-
-    const renderActiveChatPanel = (chatId, participant) => {
-        if (!chatRoomEl || !emptyStateEl) return;
-
-        if (!chatId) {
-            chatRoomEl.classList.add("hidden");
-            emptyStateEl.classList.remove("hidden");
-            return;
-        }
-
-        const displayName = participant?.name || "TextSpur User";
-        const usernameText = participant?.username ? `@${participant.username}` : "No username";
-        const isOnline = Boolean(participant?.isOnline);
-        const isVerified = Boolean(participant?.verified);
-        const initials = getInitials(displayName);
-
-        const updateAvatar = (el, classes) => {
-            if (!el) return;
-            el.className = classes;
-            el.textContent = initials;
-            if (isOnline) {
-                const dot = document.createElement("span");
-                dot.className = "avatar__status";
-                dot.setAttribute("aria-hidden", "true");
-                el.appendChild(dot);
-            }
-        };
-
-        updateAvatar(document.getElementById("active-chat-avatar"), "avatar");
-        updateAvatar(document.getElementById("active-chat-card-avatar"), "avatar avatar--lg avatar--solid");
-
-        const nameEl = document.getElementById("active-chat-name");
-        const verifiedEl = document.getElementById("active-chat-verified");
-        const statusEl = document.getElementById("active-chat-status");
-        const cardNameEl = document.getElementById("active-chat-card-name");
-        const cardHandleEl = document.getElementById("active-chat-card-handle");
-        const cardStatusEl = document.getElementById("active-chat-card-status");
-        const chatIdCodeEl = document.getElementById("active-chat-id-code");
-
-        if (nameEl) nameEl.textContent = displayName;
-        if (verifiedEl) verifiedEl.innerHTML = isVerified ? VERIFIED_BADGE_SVG : "";
-        if (statusEl) {
-            statusEl.textContent = `${isOnline ? "Online" : "Offline"} · ${usernameText}`;
-            statusEl.classList.toggle("chat-header__status--online", isOnline);
-        }
-        if (cardNameEl) cardNameEl.textContent = displayName;
-        if (cardHandleEl) cardHandleEl.textContent = usernameText;
-        if (cardStatusEl) {
-            cardStatusEl.textContent = isOnline ? "Online" : "Offline";
-            cardStatusEl.className = `badge ${isOnline ? "badge--online" : "badge--neutral"}`;
-        }
-        if (chatIdCodeEl) chatIdCodeEl.textContent = chatId;
-
-        emptyStateEl.classList.add("hidden");
-        chatRoomEl.classList.remove("hidden");
-    };
 
     const openNewChatModal = () => {
         openModal("new-chat-modal");
     };
 
+    const profilePreview = initUserProfilePreview({
+        onStartChat: async (selectedUser) => {
+            const result = await getOrCreateChat(user.uid, selectedUser.uid);
+            if (!result.ok) {
+                return result;
+            }
+
+            userSearchController.reset();
+            conversationController.open(result.chatId, selectedUser, { otherUid: selectedUser.uid });
+            refreshList();
+            if (shell) shell.setAttribute("data-mobile-view", "chat");
+
+            showToast(result.created ? "New chat created." : "Opened existing conversation.");
+            return { ok: true };
+        }
+    });
+
+    const conversationController = initConversationController({
+        getCurrentUid: () => user.uid,
+        onBack: () => {
+            if (shell) shell.setAttribute("data-mobile-view", "list");
+        },
+        onClose: () => {
+            refreshList();
+            if (shell) shell.setAttribute("data-mobile-view", "list");
+        },
+        onViewProfile: (participant) => {
+            if (!participant) {
+                showToast("Participant profile is unavailable right now.");
+                return;
+            }
+            profilePreview.open(participant);
+        }
+    });
+
     const refreshList = () => {
         const filterState = sidebarController.getState();
         renderChatList(chatListContainer, {
             chats,
-            activeChatId,
+            activeChatId: conversationController.getActiveChatId(),
             filter: filterState.filter,
             searchQuery: filterState.searchQuery,
             onSelectChat: (chat) => {
-                activeChatId = chat.chatId;
-                activeParticipant = chat.participant;
-                renderActiveChatPanel(activeChatId, activeParticipant);
+                conversationController.open(chat.chatId, chat.participant, { otherUid: chat.otherUid });
                 refreshList();
                 if (shell) shell.setAttribute("data-mobile-view", "chat");
             },
@@ -601,25 +565,6 @@ function initHomeWorkspace(user) {
         }
     });
 
-    const profilePreview = initUserProfilePreview({
-        onStartChat: async (selectedUser) => {
-            const result = await getOrCreateChat(user.uid, selectedUser.uid);
-            if (!result.ok) {
-                return result;
-            }
-
-            activeChatId = result.chatId;
-            activeParticipant = selectedUser;
-            userSearchController.reset();
-            renderActiveChatPanel(activeChatId, activeParticipant);
-            refreshList();
-            if (shell) shell.setAttribute("data-mobile-view", "chat");
-
-            showToast(result.created ? "New chat created." : "Opened existing conversation.");
-            return { ok: true };
-        }
-    });
-
     const userSearchController = initUserSearch({
         inputEl: userSearchInput,
         resultsEl: userSearchResults,
@@ -629,31 +574,6 @@ function initHomeWorkspace(user) {
             profilePreview.open(selectedUser);
         }
     });
-
-    const handleBack = () => {
-        if (shell) shell.setAttribute("data-mobile-view", "list");
-    };
-
-    const handleCloseChat = () => {
-        activeChatId = null;
-        activeParticipant = null;
-        renderActiveChatPanel(null, null);
-        refreshList();
-        if (shell) shell.setAttribute("data-mobile-view", "list");
-    };
-
-    const handleOpenActiveProfile = () => {
-        if (!activeParticipant) {
-            showToast("Participant profile is unavailable right now.");
-            return;
-        }
-        profilePreview.open(activeParticipant);
-    };
-
-    if (backBtn) backBtn.addEventListener("click", handleBack);
-    if (closeChatBtn) closeChatBtn.addEventListener("click", handleCloseChat);
-    if (headerProfileBtn) headerProfileBtn.addEventListener("click", handleOpenActiveProfile);
-    if (cardProfileBtn) cardProfileBtn.addEventListener("click", handleOpenActiveProfile);
 
     const startChatSubscription = () => {
         if (typeof unsubscribeChats === "function") {
@@ -667,12 +587,11 @@ function initHomeWorkspace(user) {
             onChats: (updatedChats) => {
                 chats = updatedChats;
 
-                // Keep active chat participant metadata live (name, username, isOnline)
-                if (activeChatId) {
-                    const liveMatch = chats.find((c) => c.chatId === activeChatId);
+                const currentChatId = conversationController.getActiveChatId();
+                if (currentChatId) {
+                    const liveMatch = chats.find((c) => c.chatId === currentChatId);
                     if (liveMatch && liveMatch.participant) {
-                        activeParticipant = liveMatch.participant;
-                        renderActiveChatPanel(activeChatId, activeParticipant);
+                        conversationController.updateParticipant(liveMatch.participant);
                     }
                 }
 
@@ -685,7 +604,7 @@ function initHomeWorkspace(user) {
     };
 
     // Start in clean Welcome / List state
-    renderActiveChatPanel(null, null);
+    conversationController.close();
     if (shell) shell.setAttribute("data-mobile-view", "list");
     startChatSubscription();
 
@@ -694,12 +613,9 @@ function initHomeWorkspace(user) {
             unsubscribeChats();
             unsubscribeChats = null;
         }
+        conversationController.destroy();
         sidebarController.destroy();
         userSearchController.destroy();
-        if (backBtn) backBtn.removeEventListener("click", handleBack);
-        if (closeChatBtn) closeChatBtn.removeEventListener("click", handleCloseChat);
-        if (headerProfileBtn) headerProfileBtn.removeEventListener("click", handleOpenActiveProfile);
-        if (cardProfileBtn) cardProfileBtn.removeEventListener("click", handleOpenActiveProfile);
     };
 }
 
