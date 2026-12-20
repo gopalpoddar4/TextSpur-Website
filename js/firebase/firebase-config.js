@@ -20,13 +20,14 @@ import { getDatabase } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-
  * Do NOT commit invented credentials.
  */
 export const firebaseConfig = Object.freeze({
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+    apiKey: "AIzaSyBnR2jsKMRX7yCOgZfuCdZigYxe45K1RMU",
+    authDomain: "textspur.firebaseapp.com",
+    databaseURL: "https://textspur-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "textspur",
-    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_FIREBASE_APP_ID"
+    storageBucket: "textspur.firebasestorage.app",
+    messagingSenderId: "698665746773",
+    appId: "1:698665746773:web:0622cf241d3e3a1cd7afdc",
+    measurementId: "G-2NYM3KM1GQ"
 });
 
 /**
