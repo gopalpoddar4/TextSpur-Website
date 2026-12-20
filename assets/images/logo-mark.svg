@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TextSpur logo">
+  <defs>
+    <linearGradient id="ts-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#ts-grad)"/>
+  <path d="M19 23c0-3.314 2.686-6 6-6h14c3.314 0 6 2.686 6 6v12c0 3.314-2.686 6-6 6H29.5L22 47v-6.4C20.17 39.56 19 37.43 19 35V23z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <path d="M33.2 22.8l1.25 3.65L38.1 27.7l-3.65 1.25-1.25 3.65-1.25-3.65L28.3 27.7l3.65-1.25 1.25-3.65z" fill="#7C3AED"/>
+  <circle cx="25.5" cy="31.5" r="2" fill="#EC4899"/>
+</svg>

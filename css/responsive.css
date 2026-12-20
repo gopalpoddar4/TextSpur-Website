@@ -1,0 +1,183 @@
+/* ==========================================================================
+   TextSpur – Responsive Rules
+   Desktop (>= 1025px) | Tablet (769px - 1024px) | Mobile (<= 768px)
+   ========================================================================== */
+
+/* Laptop / Tablet Landscape */
+@media (max-width: 1024px) {
+    :root {
+        --sidebar-width: 310px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        gap: var(--space-8);
+        padding: var(--space-10) var(--space-6);
+    }
+
+    .hero__content {
+        align-items: center;
+        text-align: center;
+    }
+
+    .hero__actions,
+    .hero__meta {
+        justify-content: center;
+    }
+
+    .hero__preview {
+        max-width: 560px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chat-messages {
+        padding: var(--space-4);
+    }
+
+    .message-bubble {
+        max-width: 80%;
+    }
+}
+
+/* Tablet Portrait & Mobile */
+@media (max-width: 768px) {
+    .site-header__inner {
+        padding: 0 var(--space-4);
+    }
+
+    .site-nav .btn--hide-mobile {
+        display: none;
+    }
+
+    .hero {
+        padding: var(--space-8) var(--space-4);
+    }
+
+    .features-section {
+        padding: 0 var(--space-4) var(--space-8);
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-topbar {
+        padding: 0 var(--space-4);
+    }
+
+    .auth-main {
+        padding: var(--space-4);
+        align-items: flex-start;
+        padding-top: var(--space-6);
+    }
+
+    .auth-card {
+        padding: var(--space-6);
+        border-radius: var(--radius-lg);
+    }
+
+    /* Mobile Full-Screen Two-View Chat Navigation */
+    .chat-shell {
+        grid-template-columns: 1fr;
+        position: relative;
+    }
+
+    .chat-sidebar {
+        width: 100%;
+        border-right: none;
+    }
+
+    .chat-main {
+        width: 100%;
+    }
+
+    /* Default mobile state: show conversation list */
+    .chat-shell[data-mobile-view="list"] .chat-main {
+        display: none;
+    }
+
+    .chat-shell[data-mobile-view="list"] .chat-sidebar {
+        display: flex;
+    }
+
+    /* Active mobile chat state: show full-screen conversation */
+    .chat-shell[data-mobile-view="chat"] .chat-sidebar {
+        display: none;
+    }
+
+    .chat-shell[data-mobile-view="chat"] .chat-main {
+        display: flex;
+    }
+
+    .chat-header {
+        padding: 0 var(--space-3);
+    }
+
+    .chat-header__back {
+        display: inline-flex;
+    }
+
+    .chat-messages {
+        padding: var(--space-4) var(--space-3);
+    }
+
+    .message-bubble {
+        max-width: 86%;
+    }
+
+    .chat-composer {
+        padding: var(--space-2) var(--space-3);
+    }
+}
+
+/* Small Mobile Screens */
+@media (max-width: 420px) {
+    .brand__text {
+        font-size: var(--text-md);
+    }
+
+    .hero__actions {
+        width: 100%;
+    }
+
+    .hero__actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .auth-card {
+        padding: var(--space-5);
+    }
+
+    .modal {
+        border-radius: var(--radius-lg);
+    }
+
+    .sidebar-header {
+        padding: 0 var(--space-3);
+    }
+
+    .sidebar-search {
+        padding: var(--space-3) var(--space-3) var(--space-2);
+    }
+
+    .message-bubble {
+        max-width: 90%;
+    }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

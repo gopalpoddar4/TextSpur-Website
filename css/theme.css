@@ -1,0 +1,141 @@
+/* ==========================================================================
+   TextSpur Design System – Theme Tokens
+   Matches the Android Material 3 theme (in.gopalpoddar.textspur)
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* Exact Brand Palette – Light Theme */
+    --primary: #7C3AED;
+    --on-primary: #FFFFFF;
+    --secondary: #EC4899;
+    --on-secondary: #FFFFFF;
+
+    --background: #FAF7FF;
+    --on-background: #17131F;
+
+    --surface: #FFFFFF;
+    --on-surface: #17131F;
+
+    --surface-variant: #F0EAF5;
+    --on-surface-variant: #6B6472;
+
+    /* Derived Brand Tints & Borders */
+    --primary-hover: #6D28D9;
+    --primary-soft: rgba(124, 58, 237, 0.1);
+    --primary-soft-strong: rgba(124, 58, 237, 0.16);
+    --secondary-soft: rgba(236, 72, 153, 0.12);
+    --border-color: rgba(23, 19, 31, 0.09);
+    --border-strong: rgba(23, 19, 31, 0.16);
+    --surface-elevated: #FFFFFF;
+    --backdrop-overlay: rgba(23, 19, 31, 0.42);
+    --chat-canvas: #F5F0FC;
+    --bubble-in: #FFFFFF;
+    --bubble-in-text: var(--on-surface);
+    --bubble-out: var(--primary);
+    --bubble-out-text: var(--on-primary);
+
+    /* Functional Status Tokens (limited strictly to semantic feedback) */
+    --status-online: #10B981;
+    --status-error: #DC2626;
+    --status-error-soft: rgba(220, 38, 38, 0.09);
+    --status-success: #059669;
+    --status-success-soft: rgba(5, 150, 105, 0.1);
+
+    /* Elevation Shadows */
+    --shadow-xs: 0 1px 2px rgba(23, 19, 31, 0.05);
+    --shadow-sm: 0 4px 12px rgba(23, 19, 31, 0.06);
+    --shadow-md: 0 10px 28px rgba(23, 19, 31, 0.09);
+    --shadow-lg: 0 20px 48px rgba(23, 19, 31, 0.14);
+
+    /* Typography */
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --text-xs: 0.75rem;      /* 12px */
+    --text-sm: 0.875rem;     /* 14px */
+    --text-base: 0.9375rem;  /* 15px */
+    --text-md: 1rem;         /* 16px */
+    --text-lg: 1.125rem;     /* 18px */
+    --text-xl: 1.375rem;     /* 22px */
+    --text-2xl: 1.75rem;     /* 28px */
+    --text-3xl: 2.375rem;    /* 38px */
+
+    /* Spacing Scale (4px base) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+
+    /* Corner Radii */
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-full: 9999px;
+
+    /* Layout Dimensions */
+    --topbar-height: 64px;
+    --sidebar-width: 360px;
+    --chat-header-height: 68px;
+    --composer-height: 76px;
+    --container-max: 1120px;
+
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-base: 220ms ease;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Exact Brand Palette – Dark Theme */
+    --primary: #A78BFA;
+    --on-primary: #211436;
+    --secondary: #F472B6;
+    --on-secondary: #3A1027;
+
+    --background: #100D14;
+    --on-background: #F5EFFA;
+
+    --surface: #1B1721;
+    --on-surface: #F5EFFA;
+
+    --surface-variant: #302A36;
+    --on-surface-variant: #B8AFBF;
+
+    /* Derived Brand Tints & Borders */
+    --primary-hover: #C4B5FD;
+    --primary-soft: rgba(167, 139, 250, 0.14);
+    --primary-soft-strong: rgba(167, 139, 250, 0.22);
+    --secondary-soft: rgba(244, 114, 182, 0.16);
+    --border-color: rgba(245, 239, 250, 0.08);
+    --border-strong: rgba(245, 239, 250, 0.16);
+    --surface-elevated: #231E2B;
+    --backdrop-overlay: rgba(5, 3, 9, 0.68);
+    --chat-canvas: #14101A;
+    --bubble-in: #231E2B;
+    --bubble-in-text: var(--on-surface);
+    --bubble-out: var(--primary);
+    --bubble-out-text: var(--on-primary);
+
+    /* Functional Status Tokens */
+    --status-online: #34D399;
+    --status-error: #F87171;
+    --status-error-soft: rgba(248, 113, 113, 0.14);
+    --status-success: #34D399;
+    --status-success-soft: rgba(52, 211, 153, 0.14);
+
+    /* Elevation Shadows */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.34);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.42);
+    --shadow-lg: 0 24px 54px rgba(0, 0, 0, 0.54);
+}

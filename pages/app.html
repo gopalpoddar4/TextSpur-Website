@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chats – TextSpur</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("textspur-theme");
+                var theme = (saved === "light" || saved === "dark")
+                    ? saved
+                    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                document.documentElement.setAttribute("data-theme", theme);
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="chat-app-body">
+    <!-- Auth Session Gate / Profile Recovery Overlay -->
+    <div class="auth-gate" id="auth-gate" role="status" aria-live="polite">
+        <!-- 1. Loading Session -->
+        <div class="auth-gate__loader" id="auth-gate-loading">
+            <span class="spinner spinner--lg" aria-hidden="true"></span>
+            <span>Checking your session...</span>
+        </div>
+
+        <!-- 2. Firebase Configuration Placeholder Notice -->
+        <section class="auth-card hidden" id="auth-gate-config" aria-labelledby="gate-config-title">
+            <div class="auth-card__header">
+                <img class="brand__logo brand__logo--lg" src="../assets/images/logo-mark.svg" alt="TextSpur mark" width="48" height="48">
+                <h1 class="auth-card__title" id="gate-config-title">Firebase setup required</h1>
+                <p class="auth-card__subtitle">
+                    Add your Web App credentials for project <code>textspur</code> inside <code>js/firebase/firebase-config.js</code> to enable login and session protection.
+                </p>
+            </div>
+            <div class="recovery-actions">
+                <a class="btn btn--primary btn--full" href="./login.html">Go to Log in</a>
+                <a class="btn btn--outline btn--full" href="../index.html">Back to Home</a>
+            </div>
+        </section>
+
+        <!-- 3. Profile Load Error -->
+        <section class="auth-card hidden" id="auth-gate-error" aria-labelledby="gate-error-title">
+            <div class="auth-card__header">
+                <img class="brand__logo brand__logo--lg" src="../assets/images/logo-mark.svg" alt="TextSpur mark" width="48" height="48">
+                <h1 class="auth-card__title" id="gate-error-title">Could not load profile</h1>
+                <p class="auth-card__subtitle">You are signed in, but we could not read your profile from Realtime Database.</p>
+            </div>
+            <div class="alert alert--error" id="gate-error-alert" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 8v4"></path>
+                    <path d="M12 16h.01"></path>
+                </svg>
+                <span data-alert-text>Please check your connection and database permissions.</span>
+            </div>
+            <div class="recovery-actions">
+                <button class="btn btn--primary btn--full" id="gate-retry-load-btn" type="button">Retry</button>
+                <button class="btn btn--danger-outline btn--full" type="button" data-logout-btn>Log out</button>
+            </div>
+        </section>
+
+        <!-- 4. Missing Profile Completion / Recovery -->
+        <section class="auth-card hidden" id="profile-recovery-panel" aria-labelledby="recovery-title">
+            <div class="auth-card__header">
+                <img class="brand__logo brand__logo--lg" src="../assets/images/logo-mark.svg" alt="TextSpur mark" width="48" height="48">
+                <h1 class="auth-card__title" id="recovery-title">Complete your profile</h1>
+                <p class="auth-card__subtitle">Your Firebase account exists, but your profile record at <code>users/{uid}</code> is missing.</p>
+            </div>
+
+            <form class="form" id="profile-recovery-form" novalidate>
+                <div class="alert alert--info hidden" id="recovery-alert" data-form-alert role="alert" aria-live="polite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4"></path>
+                        <path d="M12 8h.01"></path>
+                    </svg>
+                    <span data-alert-text></span>
+                </div>
+
+                <div class="recovery-meta">
+                    <div><strong>Email:</strong> <span id="recovery-email">-</span></div>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="recovery-name">Full name</label>
+                    <input class="input" id="recovery-name" name="name" type="text" autocomplete="name" placeholder="Your full name" aria-describedby="recovery-name-error" required>
+                    <p class="field-error hidden" id="recovery-name-error" role="alert"></p>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="recovery-username">Username</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix" aria-hidden="true">@</span>
+                        <input class="input input--with-prefix" id="recovery-username" name="username" type="text" autocomplete="username" placeholder="username" aria-describedby="recovery-username-error" required>
+                    </div>
+                    <p class="field-error hidden" id="recovery-username-error" role="alert"></p>
+                </div>
+
+                <div class="recovery-actions">
+                    <button class="btn btn--primary btn--full" id="recovery-submit-btn" type="submit">Save profile &amp; continue</button>
+                    <button class="btn btn--danger-outline btn--full" type="button" data-logout-btn>Log out</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div class="chat-shell hidden" id="chat-shell" data-mobile-view="list">
+        <!-- Left Sidebar: Brand, Search, Filters & Conversation List -->
+        <aside class="chat-sidebar" aria-label="Conversations">
+            <header class="sidebar-header">
+                <a class="brand" href="../index.html" aria-label="TextSpur home">
+                    <img class="brand__logo" src="../assets/images/logo-mark.svg" alt="TextSpur logo" width="34" height="34">
+                    <span class="brand__text">Text<span class="brand__accent">Spur</span></span>
+                </a>
+
+                <div class="sidebar-header__actions">
+                    <button
+                        class="icon-btn"
+                        type="button"
+                        data-modal-open="new-chat-modal"
+                        aria-label="New chat"
+                        title="New chat"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                        </svg>
+                    </button>
+                    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="sidebar-search">
+                <div class="input-wrapper">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <input
+                        class="input input--search"
+                        id="conversation-search"
+                        type="search"
+                        placeholder="Search chats or @username"
+                        aria-label="Search conversations"
+                    >
+                </div>
+
+                <div class="filter-tabs" role="tablist" aria-label="Filter conversations">
+                    <button class="chip is-active" type="button" data-filter="all" role="tab">All</button>
+                    <button class="chip" type="button" data-filter="unread" role="tab">Unread</button>
+                    <button class="chip" type="button" data-filter="online" role="tab">Online</button>
+                </div>
+            </div>
+
+            <nav class="conversation-list" id="conversation-list" aria-label="Conversations">
+                <div class="loading-state" role="status" aria-live="polite">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span>Loading conversations...</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="sidebar-profile" type="button" data-modal-open="profile-modal" aria-label="Open profile and settings">
+                    <div class="avatar avatar--sm avatar--solid" id="sidebar-user-avatar">--</div>
+                    <div class="sidebar-profile__info">
+                        <span class="sidebar-profile__name" id="sidebar-user-name">Loading...</span>
+                        <span class="sidebar-profile__handle" id="sidebar-user-handle">@username</span>
+                    </div>
+                </button>
+                <button class="icon-btn" type="button" data-modal-open="profile-modal" aria-label="Settings" title="Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+                    </svg>
+                </button>
+                <button class="icon-btn" type="button" data-logout-btn aria-label="Log out" title="Log out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" x2="9" y1="12" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Right Panel: Welcome State or Selected Chat View (Phase 3 — no message composer yet) -->
+        <main class="chat-main" aria-label="Conversation view">
+            <section class="chat-room hidden" id="chat-room">
+                <header class="chat-header">
+                    <div class="chat-header__left">
+                        <button class="icon-btn chat-header__back" id="chat-back-btn" type="button" aria-label="Back to conversations">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m15 18-6-6 6-6"></path>
+                            </svg>
+                        </button>
+                        <div class="avatar" id="active-chat-avatar">--</div>
+                        <div class="chat-header__meta">
+                            <div class="chat-header__name-row">
+                                <h1 class="chat-header__name" id="active-chat-name">Conversation</h1>
+                                <span id="active-chat-verified"></span>
+                            </div>
+                            <span class="chat-header__status" id="active-chat-status">Offline</span>
+                        </div>
+                    </div>
+
+                    <div class="chat-header__actions">
+                        <button
+                            class="icon-btn"
+                            id="active-chat-profile-btn"
+                            type="button"
+                            aria-label="View profile"
+                            title="View profile"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 16v-4"></path>
+                                <path d="M12 8h.01"></path>
+                            </svg>
+                        </button>
+                        <button
+                            class="icon-btn"
+                            id="close-chat-btn"
+                            type="button"
+                            aria-label="Close conversation"
+                            title="Close conversation"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 6 6 18"></path>
+                                <path d="m6 6 12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="chat-placeholder-body">
+                    <div class="chat-ready-card">
+                        <div class="avatar avatar--lg avatar--solid" id="active-chat-card-avatar">--</div>
+                        <h2 class="chat-ready-card__name" id="active-chat-card-name">TextSpur User</h2>
+                        <span class="chat-ready-card__handle" id="active-chat-card-handle">@username</span>
+                        <span class="badge badge--neutral" id="active-chat-card-status">Offline</span>
+                        <p class="chat-ready-card__desc">
+                            This conversation is ready and synced with the Android chat structure. Real-time message sending, receiving, and read receipts arrive in Phase 4.
+                        </p>
+                        <div class="chat-ready-card__meta">
+                            <span>Chat ID:</span>
+                            <code id="active-chat-id-code">-</code>
+                        </div>
+                        <button class="btn btn--secondary btn--sm" id="active-chat-card-profile-btn" type="button">
+                            View profile
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Default Welcome / Empty State -->
+            <section class="empty-state" id="chat-empty-state" aria-label="Welcome to TextSpur">
+                <img class="brand__logo brand__logo--lg" src="../assets/images/logo-mark.svg" alt="TextSpur logo" width="56" height="56">
+                <h2 class="empty-state__title">Welcome to TextSpur</h2>
+                <p class="empty-state__desc">
+                    Select a conversation from the left sidebar, or search for someone by username to start a new chat.
+                </p>
+                <button class="btn btn--primary" type="button" data-modal-open="new-chat-modal">
+                    Start a new chat
+                </button>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: New Chat / Username Search -->
+    <div class="modal-backdrop" id="new-chat-modal" role="dialog" aria-modal="true" aria-labelledby="new-chat-modal-title" aria-hidden="true">
+        <div class="modal">
+            <div class="modal__header">
+                <h2 class="modal__title" id="new-chat-modal-title">Start a new chat</h2>
+                <button class="icon-btn" type="button" data-modal-close aria-label="Close modal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal__body">
+                <div class="form-field">
+                    <label class="sr-only" for="user-search-input">Search users by username</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix" aria-hidden="true">@</span>
+                        <input
+                            class="input input--with-prefix"
+                            id="user-search-input"
+                            type="search"
+                            autocomplete="off"
+                            placeholder="Search by username..."
+                            aria-describedby="user-search-hint"
+                        >
+                    </div>
+                    <span class="form-hint" id="user-search-hint">Searches usernames (case-insensitive prefix match).</span>
+                </div>
+
+                <div class="search-results" id="user-search-results" aria-live="polite"></div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--outline btn--sm" type="button" data-modal-close>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: User Profile Preview -->
+    <div class="modal-backdrop" id="user-profile-modal" role="dialog" aria-modal="true" aria-labelledby="preview-profile-name" aria-hidden="true">
+        <div class="modal">
+            <div class="modal__header">
+                <h2 class="modal__title">User profile</h2>
+                <button class="icon-btn" type="button" data-modal-close aria-label="Close modal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal__body">
+                <div class="alert alert--error hidden" id="preview-profile-alert" role="alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 8v4"></path>
+                        <path d="M12 16h.01"></path>
+                    </svg>
+                    <span data-alert-text></span>
+                </div>
+
+                <div class="profile-preview-hero">
+                    <div class="avatar avatar--lg avatar--solid" id="preview-profile-avatar">--</div>
+                    <div class="conversation-item__name-wrap">
+                        <h3 class="profile-preview-hero__name" id="preview-profile-name">TextSpur User</h3>
+                        <span id="preview-profile-verified"></span>
+                    </div>
+                    <span class="profile-preview-hero__handle" id="preview-profile-username">@username</span>
+                    <span class="badge badge--neutral" id="preview-profile-status">Offline</span>
+                </div>
+
+                <div class="info-row hidden" id="preview-profile-email-row">
+                    <div class="info-row__text">
+                        <span class="info-row__title">Email</span>
+                        <span class="info-row__subtitle" id="preview-profile-email"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--outline btn--sm" type="button" data-modal-close>Close</button>
+                <button class="btn btn--primary btn--sm" id="preview-start-chat-btn" type="button">Start chat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Foundation: Profile & Settings -->
+    <div class="modal-backdrop" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" aria-hidden="true">
+        <div class="modal">
+            <div class="modal__header">
+                <h2 class="modal__title" id="profile-modal-title">Profile &amp; Settings</h2>
+                <button class="icon-btn" type="button" data-modal-close aria-label="Close modal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal__body">
+                <div class="profile-card">
+                    <div class="avatar avatar--lg avatar--solid" id="modal-user-avatar">--</div>
+                    <div class="profile-card__info">
+                        <span class="profile-card__name" id="modal-user-name">Your Account</span>
+                        <span class="profile-card__handle" id="modal-user-handle">@username · email</span>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-row__text">
+                        <span class="info-row__title">Appearance</span>
+                        <span class="info-row__subtitle">Saved automatically in localStorage</span>
+                    </div>
+                    <button class="btn btn--secondary btn--sm theme-toggle" type="button" data-theme-toggle>
+                        <span data-theme-label>Light</span>
+                    </button>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-row__text">
+                        <span class="info-row__title">Session Status</span>
+                        <span class="info-row__subtitle" id="modal-auth-status">Authenticated via Firebase Auth</span>
+                    </div>
+                    <span class="badge badge--primary">Phase 3</span>
+                </div>
+
+                <div class="alert alert--info">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4"></path>
+                        <path d="M12 8h.01"></path>
+                    </svg>
+                    <span>Real-time messaging arrives in Phase 4. Presence management arrives in Phase 5. Android's <code>fcmToken</code> is never overwritten.</span>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--danger-outline btn--sm" type="button" data-logout-btn>Log out</button>
+                <button class="btn btn--primary btn--sm" type="button" data-modal-close>Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="../js/core/app.js"></script>
+</body>
+</html>
